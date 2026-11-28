@@ -153,8 +153,10 @@ def cycle():
                 overwrite=True,
             )
 
+            time_str = f'{'0' if ((int(end) // 60) < 10) else ''}{int(end) // 60}:{'0' if ((int(end) % 60) < 10) else ''}{int(end) % 60}'
+
             comment = f"""
-{'0' if (int(end) // 60 < 10) else ''}{int(end) // 60}:{int(end) % 60}
+{time_str}
 Совпадает ли фрагмент?
 
 Дополнительная информация:
@@ -166,8 +168,9 @@ def cycle():
 * len(ignore_windows)={len(ignore_windows)}
             """
 
-            if conf < 0.4 and length < 2.0:
+            if (conf < 0.4 and length < 2.0) or conf <= 0.03:
                 # Только короткие сцены нуждаются в доп.проверке.
+                # или с ооочень низким conf
                 ok = compare_videos_dialog(path_scene_v_temp, path_scene_a, comment=comment)
             else:
                 ok = True
@@ -198,6 +201,7 @@ def cycle():
         last_start, last_end = start, end
 
         print(f"Запись {path_scene_v}")
+        print(f"{time_str}")
 
     print("----")
     print("Готов step2 !")
