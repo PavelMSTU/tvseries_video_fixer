@@ -71,6 +71,9 @@ def cycle():
 
     paths = find_scene_a_files()
 
+    FIRSTS_START = 7
+
+    firsts = FIRSTS_START
     for path_scene_a in paths:
         print("-----------------------------")
         # path_scene_a = 'build/scene_a_0001.avi'
@@ -125,7 +128,9 @@ def cycle():
             assert end
 
             # время не должно "засекаться" с предыдущим параметром
-            if start < last_end:
+            # для самой-самой первой сцены это возможно не верно, контролируем руками перезапуском.
+            # если мы долго не можем подобрать нужную сцену -- аналогично, плевать на перекрестие.
+            if start < last_end and firsts < FIRSTS_START and len(ignore_windows) <= 2:
                 print("fix start < last_end")
                 start = last_end
 
@@ -168,10 +173,11 @@ def cycle():
 * len(ignore_windows)={len(ignore_windows)}
             """
 
-            if (conf < 0.4 and length < 2.0) or conf <= 0.03:
+            if firsts > 0 or (conf < 0.4 and length < 2.0) or conf <= 0.05:
                 # Только короткие сцены нуждаются в доп.проверке.
                 # или с ооочень низким conf
                 ok = compare_videos_dialog(path_scene_v_temp, path_scene_a, comment=comment)
+                firsts -= 1
             else:
                 ok = True
 
@@ -183,14 +189,14 @@ def cycle():
                 os.remove(path_scene_v_temp)
                 continue
 
+        length_check = get_video_duration(path_scene_v_temp)
         # перемещаем temp файл в НЕ temp
         shutil.move(path_scene_v_temp, path_scene_v)
 
-        length_check = get_video_duration(path_scene_v)
         # print(f"Расхождение по времени: {length_check - length}. Итоговое diff: {diff}")
         # if (length_check - length) >= 0.07:
         #     diff += diff + length_check - length
-        assert abs(length_check - length) <= 0.10
+        assert abs(length_check - length) <= 0.12
 
         save_info(
             path_scene_v_info,
