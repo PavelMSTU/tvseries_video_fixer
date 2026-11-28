@@ -119,6 +119,8 @@ def main():
     except RuntimeError as e:
         print("Ошибка:", e)
 
+    print("Step1 завершён.")
+
 
 
 if __name__ == "__main__":

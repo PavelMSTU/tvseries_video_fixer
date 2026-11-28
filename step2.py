@@ -110,6 +110,9 @@ def cycle():
                 # Мы просто ПРОДОЛЖАЕМ поток.
                 # И поэтому взводим conf до небес...
                 start, end, conf = last_end, length, 2.0
+
+                # надо бы посмотреть на итоговый результат...
+                firsts += 1
             else:
                 start, end, conf = find_avi_in_mkv_phash(
                     mkv_path=mkv_path,
@@ -177,7 +180,9 @@ def cycle():
                 # Только короткие сцены нуждаются в доп.проверке.
                 # или с ооочень низким conf
                 ok = compare_videos_dialog(path_scene_v_temp, path_scene_a, comment=comment)
-                firsts -= 1
+                if ok:
+                    # только если результат понравился, уменьшаем ok
+                    firsts -= 1
             else:
                 ok = True
 
