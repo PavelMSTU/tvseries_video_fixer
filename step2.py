@@ -13,14 +13,15 @@ __version__ = "20261128"
 
 __status__ = "Develop"
 
+import json
 # __status__ = "Production"
 
 import os
-
+import shutil
 
 from find_times import find_avi_in_mkv as find_avi_in_mkv_dummy
 # from find_times2 import find_avi_in_mkv
-from find_times3 import find_avi_in_mkv
+# from find_times3 import find_avi_in_mkv
 from find_times4 import find_avi_in_mkv_phash
 
 from common import get_video_duration
@@ -35,14 +36,38 @@ import os
 
 from common import find_scene_a_files
 
+from qt_check import compare_videos_dialog
+
+
+def save_info(
+    path_scene_v_info,
+    *,
+    start,
+    end,
+    conf,
+):
+    info = {
+        "start": start,
+        "end": end,
+        "conf": conf,
+    }
+    with open(path_scene_v_info, 'w') as f:
+        json.dump(info, f)
+
+def load_info(path_scene_v_info):
+    if not os.path.exists(path_scene_v_info):
+        return None, None, None
+    with open(path_scene_v_info, 'r') as f:
+        info = json.load(f)
+        return info["start"], info["end"], info["conf"]
 
 def cycle():
 
-    seek = 0.0
-    diff = 0.0
+    # diff = 0.0
+    last_start, last_end = 0.0, 0.0
 
-    param_left = 3.0
-    param_right = 15.0
+    param_left = 4.0
+    param_right = 25.0
 
     paths = find_scene_a_files()
 
@@ -56,16 +81,15 @@ def cycle():
         mkv_path = get_original_video_file4video()
 
         path_scene_v = path_scene_a.replace('_a_', '_v_').replace('.avi', '.mkv')
+        path_scene_v_info = path_scene_v.replace('.mkv', '.json')
 
-        if os.path.exists(path_scene_v):
+        if os.path.exists(path_scene_v_info) and os.path.exists(path_scene_v):
             # этот файл уже записан, идём дальше
             print(f"Уже записан {path_scene_v}")
-            with open("build/last_seek.txt", "r") as fr:
-                seek = fr.read()
-                seek = float(seek)
+            last_start, last_end, _ = load_info(path_scene_v_info)
             continue
 
-        window_in = [seek-param_left, seek + length + param_right]
+        window_in = [last_end-param_left, last_end + length + param_right]
         if window_in[0] < 0.0:
             window_in[0] = 0.0
 
@@ -74,58 +98,104 @@ def cycle():
         #     avi_path=path_scene_a,
         #     window=window_in,
         # )
-        start, end, conf = find_avi_in_mkv_phash(
-            mkv_path=mkv_path,
-            avi_path=path_scene_a,
-            window=window_in,
-            step=0.05,
-            color_weight=0.6,
-            color_sigma=0.3,
-        )
 
+        ignore_windows = list()
+        while True:
 
-        if start is None:
-            window_scene = find_avi_in_mkv_dummy(
+            if len(ignore_windows) == 1:
+                # Первый отказ
+                # Мы просто ПРОДОЛЖАЕМ поток.
+                # И поэтому взводим conf до небес...
+                start, end, conf = last_end, length, 2.0
+            else:
+                start, end, conf = find_avi_in_mkv_phash(
+                    mkv_path=mkv_path,
+                    avi_path=path_scene_a,
+                    window=window_in,
+                    step=0.05,
+                    color_weight=0.6,
+                    color_sigma=0.3,
+                    ignore_windows=ignore_windows
+                )
+
+            if conf < 0.3:
+                print(f"! Низкая вероятность для {path_scene_v}: {conf}")
+
+            assert start
+            assert end
+
+            # время не должно "засекаться" с предыдущим параметром
+            if start < last_end:
+                print("fix start < last_end")
+                start = last_end
+
+            # Время должно совпадать, иначе у нас будет звук "рваться".
+            end = start + length
+
+            # двигаем расхождение, чтобы примерно попадали...
+            # if diff > 0.2:
+            #     end -= 0.1
+            # elif diff < -0.2:
+            #     end += 0.1
+
+            # seek = end
+            # with open("build/last_seek.txt", 'w', encoding='utf-8') as f:
+            #     f.write(str(seek))
+
+            path_scene_v_temp = path_scene_v.replace('.mkv', '.temp.mkv')
+
+            cut_mkv(
                 mkv_path=mkv_path,
-                avi_path=path_scene_a,
-                window=window_in,
-                frame_sim_threshold=0.004,
+                start=start,
+                end=end,
+                path_out=path_scene_v_temp,
+                # reencode=True,
+                overwrite=True,
             )
-        if conf < 0.5:
-            print(f"! Низкая вероятность для {path_scene_v}: {conf}")
 
+            comment = f"""
+{'0' if (int(end) // 60 < 10) else ''}{int(end) // 60}:{int(end) % 60}
+Совпадает ли фрагмент?
 
-        assert start
-        assert end
+Дополнительная информация:
+* conf={conf}
+* length={length}
+* start={start}
+* end={end}
+* path_scene_a={path_scene_a}
+* len(ignore_windows)={len(ignore_windows)}
+            """
 
-        # Время должно совпадать, иначе у нас будет звук "рваться".
-        end = start + length
+            if conf < 0.4 and length < 2.0:
+                # Только короткие сцены нуждаются в доп.проверке.
+                ok = compare_videos_dialog(path_scene_v_temp, path_scene_a, comment=comment)
+            else:
+                ok = True
 
-        # двигаем расхождение, чтобы примерно попадали...
-        if diff > 0.2:
-            end -= 0.1
-        elif diff < -0.2:
-            end += 0.1
+            if ok:
+                break
+            else:
+                print("Пользователь отверг совпадения")
+                ignore_windows.append((start, end))
+                os.remove(path_scene_v_temp)
+                continue
 
-        seek = end
-        with open("build/last_seek.txt", 'w', encoding='utf-8') as f:
-            f.write(str(seek))
-
-        cut_mkv(
-            mkv_path=mkv_path,
-            start=start,
-            end=end,
-            path_out=path_scene_v,
-            # reencode=True,
-            overwrite=True,
-        )
+        # перемещаем temp файл в НЕ temp
+        shutil.move(path_scene_v_temp, path_scene_v)
 
         length_check = get_video_duration(path_scene_v)
-        print(f"Расхождение по времени: {length_check - length}. Итоговое diff: {diff}")
-        if (length_check - length) >= 0.07:
-            diff += diff + length_check - length
+        # print(f"Расхождение по времени: {length_check - length}. Итоговое diff: {diff}")
+        # if (length_check - length) >= 0.07:
+        #     diff += diff + length_check - length
         assert abs(length_check - length) <= 0.10
 
+        save_info(
+            path_scene_v_info,
+            start=start,
+            end=end,
+            conf=conf,
+        )
+        last_start, last_end = start, end
 
         print(f"Запись {path_scene_v}")
 
