@@ -10,7 +10,7 @@ __credits__ = [
 __version__ = "20261128"
 
 # __status__ = "Develop"
-__status__ = "Production"
+__status__ = "half-Vibe"
 
 
 import os

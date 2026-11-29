@@ -11,8 +11,7 @@ __credits__ = [
 ]
 __version__ = "20261129"
 
-# __status__ = "Develop"
-__status__ = "Production"
+__status__ = "half-Vibe"
 
 # video_compare.py
 import os
