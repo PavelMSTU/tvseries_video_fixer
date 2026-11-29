@@ -31,8 +31,11 @@ def cut_mkv(mkv_path, start, end, path_out, accurate=True, overwrite=True):
     if end <= start:
         raise ValueError(f"end ({end}) должен быть больше start ({start}).")
 
-    if os.path.exists(path_out) and not overwrite:
-        raise FileExistsError(f"Файл уже существует: {path_out}")
+    if os.path.exists(path_out):
+        if not overwrite:
+            raise FileExistsError(f"Файл уже существует: {path_out}")
+        else:
+            os.remove(path_out)
 
     duration = max(end - start, 0.001)
 
