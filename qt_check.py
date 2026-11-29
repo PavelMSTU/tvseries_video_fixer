@@ -14,6 +14,12 @@ __status__ = "Production"
 
 
 import os
+
+# GStreamer-бэкенд Qt Multimedia плохо дружит с Wayland и vaapisink.
+# Принудительно работаем через X11 и софтовый xvimagesink.
+os.environ.setdefault("QT_QPA_PLATFORM", "xcb")
+os.environ.setdefault("QT_GSTREAMER_WIDGET_VIDEOSINK", "xvimagesink")
+
 import sys
 
 import subprocess
@@ -177,7 +183,7 @@ if __name__ == "__main__":
 * ...
     """
 
-    ok = compare_videos_dialog("build/scene_v_0135.mkv", "build/scene_a_0135.avi", comment=comment)
+    ok = compare_videos_dialog("build/scene_v_0000.mkv", "build/scene_a_0000.avi", comment=comment)
     if ok:
         print("Пользователь подтвердил совпадение")
     else:
