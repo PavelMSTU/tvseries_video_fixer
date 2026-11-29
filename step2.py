@@ -38,6 +38,9 @@ from common import find_scene_a_files
 
 from qt_check import compare_videos_dialog
 
+from dop_compare import compare_videos_proba
+
+NOT_USE_DOP_COMPARE = True if os.getenv("NOT_USE_DOP_COMPARE", False) else False
 
 def save_info(
     path_scene_v_info,
@@ -62,6 +65,7 @@ def load_info(path_scene_v_info):
         return info["start"], info["end"], info["conf"]
 
 def cycle():
+    global NOT_USE_DOP_COMPARE
 
     # diff = 0.0
     last_start, last_end = 0.0, 0.0
@@ -163,26 +167,41 @@ def cycle():
 
             time_str = f'{'0' if ((int(end) // 60) < 10) else ''}{int(end) // 60}:{'0' if ((int(end) % 60) < 10) else ''}{int(end) % 60}'
 
-            comment = f"""
+            COEF_BOUND = 0.05 if NOT_USE_DOP_COMPARE else 0.1
+
+            if firsts > 0 or (conf < 0.4 and length < 2.0) or conf <= COEF_BOUND:
+
+                if NOT_USE_DOP_COMPARE:
+                    conf_dop_compare = None
+                else:
+                    conf_dop_compare = compare_videos_proba(
+                        mkv_path=path_scene_v_temp,
+                        avi_path=path_scene_a,
+                    )
+
+                comment = f"""
 {time_str}
 Совпадает ли фрагмент?
 
 Дополнительная информация:
 * conf={conf}
+* conf_dop_compare={conf_dop_compare}
 * length={length}
 * start={start}
 * end={end}
 * path_scene_a={path_scene_a}
 * len(ignore_windows)={len(ignore_windows)}
-            """
+                            """
 
-            if firsts > 0 or (conf < 0.4 and length < 2.0) or conf <= 0.05:
                 # Только короткие сцены нуждаются в доп.проверке.
                 # или с ооочень низким conf
-                ok = compare_videos_dialog(path_scene_v_temp, path_scene_a, comment=comment)
-                if ok:
-                    # только если результат понравился, уменьшаем ok
-                    firsts -= 1
+                if conf_dop_compare is not None or ((firsts <= 0) and (conf_dop_compare < 0.500)):
+                    ok = compare_videos_dialog(path_scene_v_temp, path_scene_a, comment=comment)
+                    if ok:
+                        # только если результат понравился, уменьшаем ok
+                        firsts -= 1
+                else:
+                    ok = True
             else:
                 ok = True
 
