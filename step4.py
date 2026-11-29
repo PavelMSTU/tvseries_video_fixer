@@ -28,6 +28,7 @@ def main():
 
     correct = [
         'out.mkv',
+        '.gitkeep',
         get_original_video_file4video().replace('build/', ''),
         get_original_video_file4audio().replace('build/', ''),
     ]
