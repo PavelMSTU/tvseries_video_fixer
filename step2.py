@@ -42,6 +42,10 @@ from dop_compare import compare_videos_proba
 
 NOT_USE_DOP_COMPARE = True if os.getenv("NOT_USE_DOP_COMPARE", False) else False
 
+FIRSTS_START = int(os.getenv('FIRSTS_START', 7))
+
+DISABLE_MANUAL = True if os.getenv("DISABLE_MANUAL", False) else False
+
 def save_info(
     path_scene_v_info,
     *,
@@ -66,6 +70,7 @@ def load_info(path_scene_v_info):
 
 def cycle():
     global NOT_USE_DOP_COMPARE
+    global FIRSTS_START
 
     # diff = 0.0
     last_start, last_end = 0.0, 0.0
@@ -74,8 +79,6 @@ def cycle():
     param_right = 25.0
 
     paths = find_scene_a_files()
-
-    FIRSTS_START = 7
 
     firsts = FIRSTS_START
     for path_scene_a in paths:
@@ -169,7 +172,8 @@ def cycle():
 
             COEF_BOUND = 0.05 if NOT_USE_DOP_COMPARE else 0.1
 
-            if firsts > 0 or (conf < 0.4 and length < 2.0) or conf <= COEF_BOUND:
+            if (firsts > 0 or (conf < 0.4 and length < 2.0) or conf <= COEF_BOUND) \
+                    and not DISABLE_MANUAL:
 
                 if NOT_USE_DOP_COMPARE:
                     conf_dop_compare = None
