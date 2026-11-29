@@ -199,7 +199,7 @@ def cycle():
 
                 # Только короткие сцены нуждаются в доп.проверке.
                 # или с ооочень низким conf
-                if firsts >= 0 or conf_dop_compare is None or conf_dop_compare < 0.500:
+                if firsts > 0 or conf_dop_compare is None or conf_dop_compare < 0.500:
                     ok = compare_videos_dialog(path_scene_v_temp, path_scene_a, comment=comment)
                     if ok:
                         # только если результат понравился, уменьшаем ok
