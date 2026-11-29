@@ -204,6 +204,9 @@ def cycle():
                     if ok:
                         # только если результат понравился, уменьшаем ok
                         firsts -= 1
+                    elif firsts == 0:
+                        # нужно же проверить результат ?
+                        firsts = 1
                 else:
                     ok = True
             else:
