@@ -25,9 +25,13 @@ def main():
         print("Нет файла build/out.mkv. Запустите сначала step1, step2, step3.")
         return
 
+    # if not os.path.exists("build/tvseries_video_fixer.report.json"):
+    #     print("Нет файла build/tvseries_video_fixer.report.json. Запустите step3 ещё раз...")
+    #     return
 
     correct = [
         'out.mkv',
+        # 'tvseries_video_fixer.report.json',
         '.gitkeep',
         get_original_video_file4video().replace('build/', ''),
         get_original_video_file4audio().replace('build/', ''),

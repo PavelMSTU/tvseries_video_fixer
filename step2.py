@@ -19,7 +19,7 @@ import json
 import os
 import shutil
 
-from find_times import find_avi_in_mkv as find_avi_in_mkv_dummy
+# from find_times import find_avi_in_mkv as find_avi_in_mkv_dummy
 # from find_times2 import find_avi_in_mkv
 # from find_times3 import find_avi_in_mkv
 from find_times4 import find_avi_in_mkv_phash
