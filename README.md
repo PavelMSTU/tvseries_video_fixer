@@ -86,6 +86,16 @@ C помощью ffmpeg нарезает  `original_video_audio.avi`
 
 ### Step3
 
+Склеивает попарно:
+* `scene_v_XXXX.mkv` -- берёт видео
+* `scene_a_XXXX.avi` -- берёт аудио
+
+и получает склейки:
+* `scene_av_XXXX.mkv`
+
+Затем собирает все `scene_av_XXXX.mkv` в единый
+`out.mkv` файл.
+
 ### Step4
 
 Убирает все предвариательные файлы, оставляет в build только
