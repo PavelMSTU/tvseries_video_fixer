@@ -9,32 +9,22 @@ __license__ = 'Free, Russia'
 __credits__ = [
     'pavelmstu',
 ]
-__version__ = "20261128"
+__version__ = "20261130"
 
-__status__ = "Develop"
+__status__ = "Production"
 
 import json
-# __status__ = "Production"
 
 import os
 import shutil
 
-# from find_times import find_avi_in_mkv as find_avi_in_mkv_dummy
-# from find_times2 import find_avi_in_mkv
-# from find_times3 import find_avi_in_mkv
 from find_times4 import find_avi_in_mkv_phash
 
 from common import get_video_duration
+from common import get_original_video_file4video
+from common import find_scene_a_files
 
 from extract_mkv import cut_mkv
-
-from common import get_original_video_file4video
-
-
-import os
-
-
-from common import find_scene_a_files
 
 from qt_check import compare_videos_dialog
 
@@ -44,7 +34,12 @@ NOT_USE_DOP_COMPARE = True if os.getenv("NOT_USE_DOP_COMPARE", False) else False
 
 FIRSTS_START = int(os.getenv('FIRSTS_START', 7))
 
-DISABLE_MANUAL = True if os.getenv("DISABLE_MANUAL", False) else False
+def _bool(some):
+    if some.lower() in ['0', 'false', '', '-']:
+        return False
+    return True
+
+DISABLE_MANUAL = True if _bool(os.getenv("DISABLE_MANUAL", False)) else False
 
 def save_info(
     path_scene_v_info,
