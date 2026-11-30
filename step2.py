@@ -126,7 +126,7 @@ def cycle():
                     ignore_windows=ignore_windows
                 )
 
-            if conf < 0.3:
+            if conf <= 0.1:
                 print(f"! Низкая вероятность для {path_scene_v}: {conf}")
 
             assert start

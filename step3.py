@@ -79,9 +79,9 @@ def main():
         path_json_list.append(path_json)
 
         path_va_list.append(path_out)
-        if os.path.exists(path_out):
-            print(f"Уже есть файл {path_out}")
-            continue
+        # if os.path.exists(path_out):
+        #     print(f"Уже есть файл {path_out}")
+        #     continue
 
         mux_video_audio(
             mkv_path=file_v,
